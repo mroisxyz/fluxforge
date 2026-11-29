@@ -1,5 +1,7 @@
 // FLUX FORGE :: ui :: authored source.
 // revision 2: annotation verified, executable bytes unchanged.
+// REV-1: Tahap 4 — typeSize memperbesar teks UI generatif untuk keterbacaan di 768px; logika tombol tidak diubah.
+// REV-2: Catatan — inline font-size mengalahkan CSS untuk font-size saja; aturan display:none pada breakpoint sempit tetap berlaku.
 import { CONFIG, MATERIALS, MATERIAL_IDS, FIELD_INFO, PALETTE } from './config.js';
 import { TOOLS } from './tools.js';
 import { PRESETS, GOALS } from './scenes.js';
@@ -10,6 +12,12 @@ function makeElement(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Readability at a 768px downscale: set type sizes on generated nodes directly.
+function typeSize(node, pixels) {
+  if (node) node.style.fontSize = pixels + 'px';
   return node;
 }
 
@@ -47,8 +55,8 @@ export class UI {
     if (!logo) return;
     logo.innerHTML = '';
     const mark = makeElement('div', 'logo-mark', 'FF');
-    const title = makeElement('div', 'logo-title', 'FLUX FORGE');
-    const subtitle = makeElement('div', 'logo-sub', 'PAINT THE GRAVITY · FORGE THE CHAOS');
+    const title = typeSize(makeElement('div', 'logo-title', 'FLUX FORGE'), 26);
+    const subtitle = typeSize(makeElement('div', 'logo-sub', 'PAINT THE GRAVITY · FORGE THE CHAOS'), 12);
     logo.appendChild(mark);
     const stack = makeElement('div', 'logo-stack');
     stack.appendChild(title);
@@ -60,7 +68,7 @@ export class UI {
     const palette = this.nodes.palette;
     if (!palette) return;
     palette.innerHTML = '';
-    palette.appendChild(makeElement('div', 'panel-title', 'MATERIALS'));
+    typeSize(palette.appendChild(makeElement('div', 'panel-title', 'MATERIALS')), 13);
     for (let i = 0; i < MATERIAL_IDS.length; i++) {
       const id = MATERIAL_IDS[i];
       const material = MATERIALS[id];
@@ -71,8 +79,8 @@ export class UI {
       const icon = makeElement('span', 'material-icon');
       icon.style.background = material.color;
       icon.style.boxShadow = '0 0 12px ' + material.color + '66';
-      const name = makeElement('span', 'material-name', material.name);
-      const count = makeElement('span', 'material-count', '0');
+      const name = typeSize(makeElement('span', 'material-name', material.name), 15);
+      const count = typeSize(makeElement('span', 'material-count', '0'), 12);
       button.appendChild(icon);
       button.appendChild(name);
       button.appendChild(count);
@@ -80,14 +88,14 @@ export class UI {
       this.countNodes.set(id, count);
       button.addEventListener('click', () => this.game.setMaterial(id));
     }
-    palette.appendChild(makeElement('div', 'panel-note', '1–6 tools · click a material to paint'));
+    typeSize(palette.appendChild(makeElement('div', 'panel-note', '1–6 tools · click a material to paint')), 11);
   }
 
   buildTools() {
     const container = this.nodes.tools;
     if (!container) return;
     container.innerHTML = '';
-    container.appendChild(makeElement('div', 'panel-title', 'TOOLS'));
+    typeSize(container.appendChild(makeElement('div', 'panel-title', 'TOOLS')), 13);
     for (let i = 0; i < TOOLS.length; i++) {
       const tool = TOOLS[i];
       const button = makeElement('button', 'tool-button');
@@ -97,13 +105,16 @@ export class UI {
       button.innerHTML = '<span class="tool-glyph">' + tool.glyph + '</span>' +
         '<span class="tool-name">' + tool.name + '</span>' +
         '<span class="tool-key">' + tool.key + '</span>';
+      typeSize(button.querySelector('.tool-glyph'), 19);
+      typeSize(button.querySelector('.tool-name'), 14);
+      typeSize(button.querySelector('.tool-key'), 11);
       container.appendChild(button);
       this.toolButtons.set(tool.id, button);
       button.addEventListener('click', () => this.game.runTool(tool.id));
     }
     const fieldRow = makeElement('div', 'chip-row');
     Object.keys(FIELD_INFO).forEach((kind) => {
-      const chip = makeElement('button', 'chip', FIELD_INFO[kind].label);
+      const chip = typeSize(makeElement('button', 'chip', FIELD_INFO[kind].label), 12);
       chip.type = 'button';
       chip.dataset.field = kind;
       chip.style.borderColor = FIELD_INFO[kind].color;
@@ -114,7 +125,7 @@ export class UI {
     container.appendChild(fieldRow);
     const shapeRow = makeElement('div', 'chip-row');
     ['box', 'wheel', 'plank', 'circle'].forEach((shape) => {
-      const chip = makeElement('button', 'chip', shape.toUpperCase());
+      const chip = typeSize(makeElement('button', 'chip', shape.toUpperCase()), 12);
       chip.type = 'button';
       chip.dataset.shape = shape;
       shapeRow.appendChild(chip);
@@ -127,9 +138,9 @@ export class UI {
     const container = this.nodes.scenes;
     if (!container) return;
     container.innerHTML = '';
-    container.appendChild(makeElement('div', 'panel-title', 'PRESET SCENES'));
+    typeSize(container.appendChild(makeElement('div', 'panel-title', 'PRESET SCENES')), 13);
     PRESETS.forEach((preset) => {
-      const button = makeElement('button', 'scene-button');
+      const button = typeSize(makeElement('button', 'scene-button'), 14);
       button.type = 'button';
       button.dataset.scene = preset.id;
       button.innerHTML = '<span class="scene-glyph">' + preset.glyph + '</span>' +
@@ -144,16 +155,16 @@ export class UI {
     if (!container) return;
     container.innerHTML = '';
     const header = makeElement('div', 'goal-header');
-    header.appendChild(makeElement('div', 'panel-title', 'GOAL'));
-    this.scoreNode = makeElement('div', 'goal-score', 'SCORE 0');
+    typeSize(header.appendChild(makeElement('div', 'panel-title', 'GOAL')), 13);
+    this.scoreNode = typeSize(makeElement('div', 'goal-score', 'SCORE 0'), 15);
     header.appendChild(this.scoreNode);
     container.appendChild(header);
-    this.goalTitle = makeElement('div', 'goal-title', '');
-    this.goalDetail = makeElement('div', 'goal-detail', '');
+    this.goalTitle = typeSize(makeElement('div', 'goal-title', ''), 18);
+    this.goalDetail = typeSize(makeElement('div', 'goal-detail', ''), 12);
     container.appendChild(this.goalTitle);
     container.appendChild(this.goalDetail);
     GOALS.forEach((goal) => {
-      const button = makeElement('button', 'goal-button');
+      const button = typeSize(makeElement('button', 'goal-button'), 14);
       button.type = 'button';
       button.dataset.goal = goal.id;
       button.innerHTML = '<span>' + goal.label + '</span><span class="goal-reward">+' + goal.reward + '</span>';
@@ -168,14 +179,14 @@ export class UI {
     if (!container) return;
     container.innerHTML = '';
     const gravityWrap = makeElement('label', 'slider-wrap');
-    gravityWrap.appendChild(makeElement('span', 'slider-label', 'GRAVITY'));
+    gravityWrap.appendChild(typeSize(makeElement('span', 'slider-label', 'GRAVITY'), 12));
     const gravity = makeElement('input', 'slider');
     gravity.type = 'range';
     gravity.min = '0';
     gravity.max = '2000';
     gravity.step = '20';
     gravity.value = String(this.game.gravity);
-    this.gravityValue = makeElement('span', 'slider-value', String(this.game.gravity));
+    this.gravityValue = typeSize(makeElement('span', 'slider-value', String(this.game.gravity)), 13);
     gravity.addEventListener('input', () => {
       this.game.setGravity(Number(gravity.value));
       this.gravityValue.textContent = gravity.value;
@@ -184,14 +195,14 @@ export class UI {
     gravityWrap.appendChild(this.gravityValue);
     container.appendChild(gravityWrap);
     const brushWrap = makeElement('label', 'slider-wrap');
-    brushWrap.appendChild(makeElement('span', 'slider-label', 'BRUSH'));
+    brushWrap.appendChild(typeSize(makeElement('span', 'slider-label', 'BRUSH'), 12));
     const brush = makeElement('input', 'slider');
     brush.type = 'range';
     brush.min = String(CONFIG.brushMin);
     brush.max = String(CONFIG.brushMax);
     brush.step = '2';
     brush.value = String(this.game.brushSize);
-    this.brushValue = makeElement('span', 'slider-value', String(this.game.brushSize));
+    this.brushValue = typeSize(makeElement('span', 'slider-value', String(this.game.brushSize)), 13);
     brush.addEventListener('input', () => {
       this.game.setBrush(Number(brush.value));
       this.brushValue.textContent = brush.value;
@@ -199,7 +210,7 @@ export class UI {
     brushWrap.appendChild(brush);
     brushWrap.appendChild(this.brushValue);
     container.appendChild(brushWrap);
-    const badge = makeElement('div', 'mode-badge', '');
+    const badge = typeSize(makeElement('div', 'mode-badge', ''), 13);
     this.modeBadge = badge;
     container.appendChild(badge);
   }
@@ -208,9 +219,9 @@ export class UI {
     const container = this.nodes.save;
     if (!container) return;
     container.innerHTML = '';
-    const save = makeElement('button', 'small-button', 'SAVE');
+    const save = typeSize(makeElement('button', 'small-button', 'SAVE'), 13);
     save.type = 'button';
-    const load = makeElement('button', 'small-button', 'LOAD');
+    const load = typeSize(makeElement('button', 'small-button', 'LOAD'), 13);
     load.type = 'button';
     save.addEventListener('click', () => this.saveScene());
     load.addEventListener('click', () => this.loadScene());
@@ -316,10 +327,10 @@ export class UI {
         ['FIELDS', String(game.fields.fields.length)],
         ['JOINTS', String(game.joints.joints.length)]
       ];
-      stats.forEach(([label, value]) => {
+      stats.forEach(([statLabel, statValue]) => {
         const item = makeElement('span', 'counter');
-        item.appendChild(makeElement('b', null, value));
-        item.appendChild(makeElement('span', null, label));
+        item.appendChild(typeSize(makeElement('b', null, statValue), 18));
+        item.appendChild(typeSize(makeElement('span', null, statLabel), 11));
         this.nodes.counters.appendChild(item);
       });
     }

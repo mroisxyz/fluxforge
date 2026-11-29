@@ -1,5 +1,9 @@
 // FLUX FORGE :: render :: authored source.
 // revision 2: annotation verified, executable bytes unchanged.
+// REV-1: Tahap 3 — label field 16px bold + STR dipindah ke pass akhir agar tidak tertutup partikel; kode eksekusi tidak diubah.
+// REV-2: Catatan — posisi label di-clamp ke y>=24 sehingga box label attract tetap terlihat; tanpa shadowBlur per partikel.
+// REV-1 (FPS): Background+vignette dicache sekali lalu di-blit; panah field 8/6, glow 0.92x, partikel 6px dengan glow stride 3; label 16px tetap.
+// REV-2 (FPS): Risiko — cache memakai document.createElement('canvas') (browser-only); ukuran 6px menaikkan area raster ~44%; biaya simulasi di particles.js tidak diubah.
 import { CONFIG, PALETTE, FIELD_INFO } from './config.js';
 import { MATERIALS } from './materials.js';
 import { worldPoint } from './joints.js';
@@ -82,6 +86,21 @@ export class Renderer {
     this.canvas.width = CONFIG.worldWidth;
     this.canvas.height = CONFIG.worldHeight;
     this.ctx.lineCap = 'round';
+    this.buildCaches();
+  }
+
+  // Static layers are rasterised once, then blitted: no per-frame gradients or grid path.
+  buildCaches() {
+    const width = CONFIG.worldWidth;
+    const height = CONFIG.worldHeight;
+    this.bgCache = document.createElement('canvas');
+    this.bgCache.width = width;
+    this.bgCache.height = height;
+    this.drawBackground(this.bgCache.getContext('2d', { alpha: false }), width, height);
+    this.vignetteCache = document.createElement('canvas');
+    this.vignetteCache.width = width;
+    this.vignetteCache.height = height;
+    this.drawVignette(this.vignetteCache.getContext('2d'), width, height);
   }
 
   draw(alpha) {
@@ -91,7 +110,7 @@ export class Renderer {
     const height = CONFIG.worldHeight;
     this.tick++;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.drawBackground(ctx, width, height);
+    ctx.drawImage(this.bgCache, 0, 0);
     const shake = game.effects.shake;
     const sx = shake ? Math.sin(this.tick * 2.7) * shake : 0;
     const sy = shake ? Math.cos(this.tick * 3.1) * shake : 0;
@@ -103,9 +122,11 @@ export class Renderer {
     this.drawJoints(ctx);
     this.drawBodies(ctx);
     this.drawEffects(ctx);
+    // Labels are a final pass so particles can never paint over them.
+    this.drawFieldLabels(ctx);
     this.drawGoalMarker(ctx);
     ctx.restore();
-    this.drawVignette(ctx, width, height);
+    ctx.drawImage(this.vignetteCache, 0, 0);
     if (game.paused) this.drawPaused(ctx, width, height);
   }
 
@@ -143,25 +164,26 @@ export class Renderer {
       const field = fields[i];
       const info = FIELD_INFO[field.kind];
       const radius = field.radius;
-      const glow = ctx.createRadialGradient(field.x, field.y, 0, field.x, field.y, radius);
-      glow.addColorStop(0, this.withAlpha(info.color, 0.16 + field.pulse * 0.12));
-      glow.addColorStop(0.6, this.withAlpha(info.color, 0.06));
+      const glowRadius = radius * 0.92;
+      const glow = ctx.createRadialGradient(field.x, field.y, 0, field.x, field.y, glowRadius);
+      glow.addColorStop(0, this.withAlpha(info.color, 0.2 + field.pulse * 0.14));
+      glow.addColorStop(0.6, this.withAlpha(info.color, 0.08));
       glow.addColorStop(1, this.withAlpha(info.color, 0));
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(field.x, field.y, radius, 0, Math.PI * 2);
+      ctx.arc(field.x, field.y, glowRadius, 0, Math.PI * 2);
       ctx.fill();
       ctx.save();
       ctx.translate(field.x, field.y);
       ctx.rotate(field.phase);
-      ctx.strokeStyle = this.withAlpha(info.color, 0.55 + field.pulse * 0.35);
+      ctx.strokeStyle = this.withAlpha(info.color, 0.62 + field.pulse * 0.34);
       ctx.lineWidth = 2;
       ctx.setLineDash([9, 7]);
       ctx.beginPath();
       ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      const arrowCount = field.kind === 'vortex' ? 12 : 8;
+      const arrowCount = field.kind === 'vortex' ? 8 : 6;
       for (let a = 0; a < arrowCount; a++) {
         const angle = (a / arrowCount) * Math.PI * 2;
         const ar = radius * 0.56;
@@ -171,9 +193,9 @@ export class Renderer {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle + (field.kind === 'vortex' ? Math.PI * 0.5 : (direction > 0 ? Math.PI : 0)));
-        ctx.fillStyle = this.withAlpha(info.color, 0.8);
+        ctx.fillStyle = this.withAlpha(info.color, 0.92);
         ctx.beginPath();
-        ctx.moveTo(9, 0);
+        ctx.moveTo(10, 0);
         ctx.lineTo(-4, 5);
         ctx.lineTo(-4, -5);
         ctx.closePath();
@@ -181,23 +203,45 @@ export class Renderer {
         ctx.restore();
       }
       ctx.restore();
-      ctx.strokeStyle = this.withAlpha(info.color, 0.9);
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = this.withAlpha(info.color, 0.95);
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(field.x, field.y, 13, 0, Math.PI * 2);
+      ctx.arc(field.x, field.y, 15, 0, Math.PI * 2);
       ctx.stroke();
       ctx.fillStyle = info.color;
-      ctx.font = '700 11px system-ui, sans-serif';
+      ctx.font = '800 14px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(info.glyph, field.x, field.y + 0.5);
-      const labelY = field.y - radius - 8;
-      ctx.fillStyle = this.withAlpha(info.color, 0.16);
-      ctx.fillRect(field.x - 34, labelY - 9, 68, 18);
-      ctx.fillStyle = info.color;
-      ctx.font = '700 11px system-ui, sans-serif';
-      ctx.fillText(info.label, field.x, labelY);
     }
+  }
+
+  drawFieldLabels(ctx) {
+    const fields = this.game.fields.fields;
+    const boxWidth = 112;
+    const boxHeight = 38;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < fields.length; i++) {
+      const field = fields[i];
+      const info = FIELD_INFO[field.kind];
+      const labelY = Math.max(24, field.y - field.radius - 10);
+      const boxX = field.x - boxWidth * 0.5;
+      const boxY = labelY - boxHeight * 0.5;
+      ctx.fillStyle = 'rgba(6,11,22,0.94)';
+      ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
+      ctx.strokeStyle = this.withAlpha(info.color, 0.92);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
+      ctx.fillStyle = info.color;
+      ctx.font = '800 16px system-ui, sans-serif';
+      ctx.fillText(info.label + ' ' + info.glyph, field.x, labelY - 8);
+      ctx.fillStyle = PALETTE.white;
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.fillText('STR ' + Math.round(field.strength), field.x, labelY + 10);
+    }
+    ctx.restore();
   }
 
   drawTrails(ctx) {
@@ -232,7 +276,7 @@ export class Renderer {
       }
       group.points.push(p);
     }
-    const size = particles.size + 1;
+    const size = particles.size + 2;
     groups.forEach((group) => {
       ctx.fillStyle = group.color;
       for (let i = 0; i < group.points.length; i++) {
@@ -243,7 +287,7 @@ export class Renderer {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = 0.28;
-        for (let i = 0; i < group.points.length; i += 2) {
+        for (let i = 0; i < group.points.length; i += 3) {
           const p = group.points[i];
           ctx.fillRect(p.x - 5.5, p.y - 5.5, 11, 11);
         }

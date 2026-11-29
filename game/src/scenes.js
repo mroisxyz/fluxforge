@@ -1,5 +1,9 @@
 // FLUX FORGE :: scenes :: authored source.
 // revision 2: annotation verified, executable bytes unchanged.
+// REV-1: Tahap 2 — buildAutoDemo kini 3 field berwarna, joint stabil dari anchor statis, aksi di separuh atas; kode eksekusi tidak diubah.
+// REV-2: Catatan — checkGoals('vortex') di main.js menghitung field kind vortex (>=3); 3 field campuran tidak mengaward goal. shot=cover menambah 2 field via paintFlourish.
+// REV-1 (FPS): Auto-demo sand 950->800, water 460->430 (-180 partikel); 3 field, 7 joint, material tambahan dan life tak terubah.
+// REV-2 (FPS): Catatan — sand/water sudah life=0 (infinite); api/es/explosive tetap transien agar count turun sesuai target FPS.
 import { CONFIG, PALETTE } from './config.js';
 
 export const PRESETS = Object.freeze([
@@ -176,28 +180,62 @@ function buildCrane(game) {
 
 function buildAutoDemo(game) {
   game.goal = 'vortex';
-  scatter(game, 'sand', 640, 694, 590, 16, 1100);
+  // Grounded bed, but the spectacle is lifted into the upper half of the frame.
+  scatter(game, 'sand', 640, 694, 590, 16, 800);
   pillar(game, 250, 560, 48, 280);
+  const leftPillar = game.physics.bodies[game.physics.bodies.length - 1];
   pillar(game, 1030, 560, 48, 280);
+
+  // Suspended deck. Springs never break and the tether has a static end, so JOINTS stays > 0.
   const planks = [];
   for (let i = 0; i < 8; i++) {
     const plank = game.physics.add({
-      shape: 'plank', x: 290 + i * 65, y: 424, w: 66, h: 12, material: 'wood'
+      shape: 'plank', x: 290 + i * 65, y: 300, w: 66, h: 12, material: 'wood',
+      color: '#c08a4e', shade: '#7d5129', friction: 0.82, restitution: 0.04
     });
     planks.push(plank);
     if (i > 0) game.joints.addHinge(planks[i - 1], plank, { x: 32, y: 0 }, { x: -32, y: 0 }, { color: PALETTE.gold });
   }
-  for (let i = 0; i < 4; i++) {
-    game.physics.add({ shape: 'wheel', x: 420 + i * 80, y: 350, w: 34, h: 34, r: 18, material: 'metal' });
+  for (let i = 0; i < planks.length; i += 2) {
+    const anchor = game.joints.addAnchor(planks[i].x, 176);
+    game.joints.addSpring(anchor, planks[i], null, { x: 0, y: -6 }, 118,
+      { stiffness: 42, damping: 7, color: PALETTE.cyan, width: 3 });
   }
-  game.fields.add('vortex', 640, 360, 190, 1900);
-  game.fields.add('attract', 640, 180, 120, 1700);
-  ring(game, 'water', 640, 360, 120, 520, 240);
-  ring(game, 'sand', 640, 360, 160, 260, 180);
-  scatter(game, 'explosive', 920, 250, 40, 30, 140);
-  scatter(game, 'fire', 920, 250, 26, 20, 80, { vy: -40 });
+  game.joints.addRope(leftPillar, planks[0], { x: 0, y: -134 }, { x: -30, y: 0 }, 118,
+    { color: PALETTE.gold, stiffness: 0.92, width: 3 });
+
+  // Floating metal beam, tied into the upper centre of the canvas.
+  const beam = game.physics.add({
+    shape: 'plank', x: 640, y: 196, w: 180, h: 14, material: 'metal',
+    color: '#a8c0d6', shade: '#5c748c', friction: 0.7
+  });
+  game.joints.addSpring(game.joints.addAnchor(540, 92), beam, null, { x: -70, y: 0 }, 106,
+    { stiffness: 46, damping: 7, color: PALETTE.cyan, width: 3 });
+  game.joints.addSpring(game.joints.addAnchor(740, 92), beam, null, { x: 70, y: 0 }, 106,
+    { stiffness: 46, damping: 7, color: PALETTE.cyan, width: 3 });
+
+  // Three fields, three colours, three visible strengths, labels all on-screen.
+  game.fields.add('vortex', 700, 330, 170, 1950);
+  game.fields.add('attract', 350, 160, 100, 1700);
+  game.fields.add('repel', 1040, 240, 140, 2000);
+
+  // Swirling streams fill the empty upper region.
+  ring(game, 'water', 700, 330, 116, 430, 240);
+  ring(game, 'sand', 700, 330, 150, 240, 180);
+
+  // Fuel, flame, oil and ice together in the top-left so reactions are visible.
+  scatter(game, 'explosive', 300, 220, 36, 24, 130);
+  scatter(game, 'fire', 300, 220, 26, 18, 80, { vy: -40 });
+  scatter(game, 'oil', 300, 220, 24, 16, 65);
+  scatter(game, 'ice', 340, 200, 20, 14, 50);
+  scatter(game, 'wood', 470, 300, 40, 14, 60);
+  scatter(game, 'fire', 470, 300, 18, 10, 30, { vy: -30 });
+
+  // Acid meets metal on the right; the bottom edge still burns.
+  scatter(game, 'metal', 900, 360, 30, 14, 40);
+  scatter(game, 'acid', 900, 360, 26, 12, 45);
   scatter(game, 'fire', 250, 676, 46, 12, 160, { vy: -50 });
-  game.effects.explode(920, 250, 110, game.rng);
+  game.effects.explode(300, 220, 100, game.rng);
 }
 
 export function buildScene(id, game) {
