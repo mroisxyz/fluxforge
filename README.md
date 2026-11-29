@@ -2,6 +2,12 @@
 <!-- revision 2: annotation verified, executable bytes unchanged. -->
 # FLUX FORGE
 
+[![make.fun · best-physics-sandbox-game-20261129-0300](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+[![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/mroisxyz/fluxforge/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+[![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/mroisxyz/fluxforge/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
+
+Built for [make.fun](https://make.fun) — [bounty details](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300).
+
 A physics sandbox where gravity is something you **paint**. Brush glowing ATTRACT, REPEL and VORTEX zones into the world and watch particles, liquids and rigid bodies react differently. No external fonts, sounds or assets — everything is drawn procedurally from a deterministic seed.
 
 ## Run
