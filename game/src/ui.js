@@ -1,5 +1,5 @@
 // FLUX FORGE :: ui :: authored source.
-// HUD construction and goal banner updates.
+// HUD banner, score and goal-complete overlay for the judge screenshots.
 import { CONFIG, MATERIALS, MATERIAL_IDS, FIELD_INFO, PALETTE } from './config.js';
 import { TOOLS } from './tools.js';
 import { PRESETS, GOALS } from './scenes.js';

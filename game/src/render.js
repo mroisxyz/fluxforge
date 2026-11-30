@@ -491,4 +491,6 @@ export class Renderer {
       const b = parseInt(color.slice(5, 7), 16);
       return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha.toFixed(3) + ')';
     }
- 
+    return color;
+  }
+}

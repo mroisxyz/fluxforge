@@ -1,5 +1,5 @@
 // FLUX FORGE :: tools :: authored source.
-// Editing tools and undo snapshots.
+// Painting, spawning, erasing and undo snapshots for user tools.
 import { CONFIG, MATERIALS, FIELD_INFO } from './config.js';
 
 export const TOOLS = Object.freeze([

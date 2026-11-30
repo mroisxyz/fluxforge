@@ -1,5 +1,5 @@
 // FLUX FORGE :: scenes :: authored source.
-// Preset scenes and screenshot compositions.
+// Preset scenes, goal definitions and deterministic screenshot staging.
 import { CONFIG, PALETTE } from './config.js';
 
 export const PRESETS = Object.freeze([
