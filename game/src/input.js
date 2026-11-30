@@ -1,5 +1,5 @@
 // FLUX FORGE :: input :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Pointer and hotkey input translated into game tool actions.
 import { CONFIG, HOTKEYS } from './config.js';
 
 export class Input {

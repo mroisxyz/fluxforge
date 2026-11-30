@@ -1,5 +1,5 @@
 // FLUX FORGE :: fields :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Gravity fields: placement, force accumulation and snapshots.
 import { CONFIG, FIELD_INFO } from './config.js';
 
 export const FIELD_KINDS = Object.keys(FIELD_INFO);

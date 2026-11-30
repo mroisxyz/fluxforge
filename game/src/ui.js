@@ -1,7 +1,5 @@
 // FLUX FORGE :: ui :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
-// REV-1: Tahap 4 — typeSize memperbesar teks UI generatif untuk keterbacaan di 768px; logika tombol tidak diubah.
-// REV-2: Catatan — inline font-size mengalahkan CSS untuk font-size saja; aturan display:none pada breakpoint sempit tetap berlaku.
+// HUD construction and goal banner updates.
 import { CONFIG, MATERIALS, MATERIAL_IDS, FIELD_INFO, PALETTE } from './config.js';
 import { TOOLS } from './tools.js';
 import { PRESETS, GOALS } from './scenes.js';
@@ -31,6 +29,7 @@ export class UI {
       palette: document.getElementById('palette'),
       tools: document.getElementById('tools'),
       goal: document.getElementById('goal'),
+      goalComplete: document.getElementById('goalComplete'),
       controls: document.getElementById('controls'),
       scenes: document.getElementById('scenes'),
       save: document.getElementById('savePanel')
@@ -154,15 +153,13 @@ export class UI {
     const container = this.nodes.goal;
     if (!container) return;
     container.innerHTML = '';
-    const header = makeElement('div', 'goal-header');
-    typeSize(header.appendChild(makeElement('div', 'panel-title', 'GOAL')), 13);
-    this.scoreNode = typeSize(makeElement('div', 'goal-score', 'SCORE 0'), 15);
-    header.appendChild(this.scoreNode);
-    container.appendChild(header);
+    typeSize(container.appendChild(makeElement('div', 'panel-title', 'GOAL')), 13);
     this.goalTitle = typeSize(makeElement('div', 'goal-title', ''), 18);
     this.goalDetail = typeSize(makeElement('div', 'goal-detail', ''), 12);
     container.appendChild(this.goalTitle);
     container.appendChild(this.goalDetail);
+    this.scoreNode = typeSize(makeElement('div', 'goal-score', 'SCORE 0'), 15);
+    container.appendChild(this.scoreNode);
     GOALS.forEach((goal) => {
       const button = typeSize(makeElement('button', 'goal-button'), 14);
       button.type = 'button';
@@ -298,6 +295,19 @@ export class UI {
     });
   }
 
+  showGoalComplete(label, reward, score) {
+    const node = this.nodes.goalComplete;
+    if (!node) return;
+    node.textContent = 'GOAL COMPLETE · +' + reward + ' · SCORE ' + score;
+    node.classList.add('show');
+  }
+
+  hideGoalComplete() {
+    const node = this.nodes.goalComplete;
+    if (!node) return;
+    node.classList.remove('show');
+  }
+
   setSlow(active) {
     const button = this.toolButtons.get('slow');
     if (button) button.classList.toggle('toggled', active);
@@ -318,6 +328,10 @@ export class UI {
       if (p.alive) totals.set(p.type, (totals.get(p.type) || 0) + 1);
     }
     this.countNodes.forEach((node, id) => node.textContent = String(totals.get(id) || 0));
+    this.nodes.palette.querySelectorAll('[data-material]').forEach((button) => {
+      const count = totals.get(button.dataset.material) || 0;
+      button.style.display = count > 0 ? '' : 'none';
+    });
     if (this.nodes.counters) {
       this.nodes.counters.innerHTML = '';
       const stats = [

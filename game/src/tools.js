@@ -1,5 +1,5 @@
 // FLUX FORGE :: tools :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Editing tools and undo snapshots.
 import { CONFIG, MATERIALS, FIELD_INFO } from './config.js';
 
 export const TOOLS = Object.freeze([

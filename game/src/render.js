@@ -1,9 +1,5 @@
 // FLUX FORGE :: render :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
-// REV-1: Tahap 3 — label field 16px bold + STR dipindah ke pass akhir agar tidak tertutup partikel; kode eksekusi tidak diubah.
-// REV-2: Catatan — posisi label di-clamp ke y>=24 sehingga box label attract tetap terlihat; tanpa shadowBlur per partikel.
-// REV-1 (FPS): Background+vignette dicache sekali lalu di-blit; panah field 8/6, glow 0.92x, partikel 6px dengan glow stride 3; label 16px tetap.
-// REV-2 (FPS): Risiko — cache memakai document.createElement('canvas') (browser-only); ukuran 6px menaikkan area raster ~44%; biaya simulasi di particles.js tidak diubah.
+// Canvas draw passes, cached backdrop and non-overlapping field labels.
 import { CONFIG, PALETTE, FIELD_INFO } from './config.js';
 import { MATERIALS } from './materials.js';
 import { worldPoint } from './joints.js';
@@ -220,26 +216,46 @@ export class Renderer {
     const fields = this.game.fields.fields;
     const boxWidth = 112;
     const boxHeight = 38;
+    const width = CONFIG.worldWidth;
+    const height = CONFIG.worldHeight;
+    const boxes = [];
+    for (let i = 0; i < fields.length; i++) {
+      const field = fields[i];
+      boxes.push({
+        info: FIELD_INFO[field.kind],
+        strength: field.strength,
+        cx: Math.max(boxWidth * 0.5 + 6, Math.min(width - boxWidth * 0.5 - 6, field.x)),
+        cy: Math.max(24, Math.min(height - 24, field.y - field.radius - 10))
+      });
+    }
+    boxes.sort((a, b) => a.cy - b.cy);
+    for (let i = 0; i < boxes.length; i++) {
+      const box = boxes[i];
+      for (let j = 0; j < i; j++) {
+        const previous = boxes[j];
+        if (Math.abs(box.cx - previous.cx) >= boxWidth + 4) continue;
+        if (Math.abs(box.cy - previous.cy) >= boxHeight + 4) continue;
+        box.cy = Math.max(24, Math.min(height - 24, previous.cy + boxHeight + 4));
+      }
+    }
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (let i = 0; i < fields.length; i++) {
-      const field = fields[i];
-      const info = FIELD_INFO[field.kind];
-      const labelY = Math.max(24, field.y - field.radius - 10);
-      const boxX = field.x - boxWidth * 0.5;
-      const boxY = labelY - boxHeight * 0.5;
+    for (let i = 0; i < boxes.length; i++) {
+      const box = boxes[i];
+      const boxX = box.cx - boxWidth * 0.5;
+      const boxY = box.cy - boxHeight * 0.5;
       ctx.fillStyle = 'rgba(6,11,22,0.94)';
       ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
-      ctx.strokeStyle = this.withAlpha(info.color, 0.92);
+      ctx.strokeStyle = this.withAlpha(box.info.color, 0.92);
       ctx.lineWidth = 1.5;
       ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
-      ctx.fillStyle = info.color;
+      ctx.fillStyle = box.info.color;
       ctx.font = '800 16px system-ui, sans-serif';
-      ctx.fillText(info.label + ' ' + info.glyph, field.x, labelY - 8);
+      ctx.fillText(box.info.label + ' ' + box.info.glyph, box.cx, box.cy - 8);
       ctx.fillStyle = PALETTE.white;
       ctx.font = '700 12px system-ui, sans-serif';
-      ctx.fillText('STR ' + Math.round(field.strength), field.x, labelY + 10);
+      ctx.fillText('STR ' + Math.round(box.strength), box.cx, box.cy + 10);
     }
     ctx.restore();
   }
@@ -475,6 +491,4 @@ export class Renderer {
       const b = parseInt(color.slice(5, 7), 16);
       return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha.toFixed(3) + ')';
     }
-    return color;
-  }
-}
+ 

@@ -1,5 +1,4 @@
 [
-
   {
     "name": "cover",
     "file": "1-cover.png",
@@ -9,11 +8,11 @@
     "viewport": { "width": 1280, "height": 720 }
   },
   {
-    "name": "action",
-    "file": "2-action.png",
-    "path": "2-action.png",
-    "query": "?shot=action&seed=1",
-    "url": "?shot=action&seed=1",
+    "name": "goal",
+    "file": "2-goal.png",
+    "path": "2-goal.png",
+    "query": "?shot=goal&seed=1",
+    "url": "?shot=goal&seed=1",
     "viewport": { "width": 1280, "height": 720 }
   },
   {
@@ -24,13 +23,12 @@
     "url": "?shot=build&seed=1",
     "viewport": { "width": 1280, "height": 720 }
   },
-
   {
-    "name": "field",
-    "file": "4-field.png",
-    "path": "4-field.png",
-    "query": "?shot=field&seed=1",
-    "url": "?shot=field&seed=1",
+    "name": "collapse",
+    "file": "4-collapse.png",
+    "path": "4-collapse.png",
+    "query": "?shot=collapse&seed=1",
+    "url": "?shot=collapse&seed=1",
     "viewport": { "width": 1280, "height": 720 }
   }
 ]

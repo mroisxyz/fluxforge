@@ -1,5 +1,5 @@
 // FLUX FORGE :: materials :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Material definitions and reaction lookup for the sandbox.
 
 export const STATE = Object.freeze({
   POWDER: 'powder',
@@ -94,6 +94,5 @@ export function isFlammable(id) {
 }
 
 export function materialColor(id, shade) {
-  const material = MATERIALS[id];
-  return material ? (shade ? material.shade : material.color) : '#ffffff';
+  return MATERIALS[id] ? (shade ? MATERIALS[id].shade : MATERIALS[id].color) : '#ffffff';
 }

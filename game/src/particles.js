@@ -1,5 +1,5 @@
 // FLUX FORGE :: particles :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Pooled particle physics, state motion and material reactions.
 import { CONFIG } from './config.js';
 import { MATERIALS, STATE, reactionFor } from './materials.js';
 

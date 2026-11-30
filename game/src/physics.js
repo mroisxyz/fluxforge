@@ -1,5 +1,5 @@
 // FLUX FORGE :: physics :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Rigid body integration, contact resolution and wall bounds.
 import { CONFIG } from './config.js';
 import { MATERIALS } from './materials.js';
 

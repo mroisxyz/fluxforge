@@ -1,5 +1,5 @@
 // FLUX FORGE :: config :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Sandbox constants, colour palette, field metadata and hotkeys.
 import { MATERIALS, MATERIAL_IDS } from './materials.js';
 
 export const CONFIG = Object.freeze({

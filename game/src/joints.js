@@ -1,5 +1,5 @@
 // FLUX FORGE :: joints :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Constraint solver, including guarded impulses on static anchors.
 
 function anchorBody(x, y) {
   return { x, y, vx: 0, vy: 0, angle: 0, av: 0, invM: 0, invI: 0, static: true, anchor: true };
@@ -122,8 +122,8 @@ export class JointWorld {
     const separating = (vb.vx - va.vx) * nx + (vb.vy - va.vy) * ny;
     if (separating > 0) {
       const impulse = separating / total * Math.min(1, joint.stiffness * 1.4);
-      a.applyImpulse(nx * impulse * invA, ny * impulse * invA, pa.x, pa.y);
-      b.applyImpulse(-nx * impulse * invB, -ny * impulse * invB, pb.x, pb.y);
+      if (typeof a.applyImpulse === 'function') a.applyImpulse(nx * impulse * invA, ny * impulse * invA, pa.x, pa.y);
+      if (typeof b.applyImpulse === 'function') b.applyImpulse(-nx * impulse * invB, -ny * impulse * invB, pb.x, pb.y);
     }
     if (error > joint.length * 3.4 && !a.static && !b.static) joint.broken = true;
   }

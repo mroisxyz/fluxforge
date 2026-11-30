@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- FLUX FORGE :: shell :: authored source. -->
-<!-- revision 2: annotation verified, executable bytes unchanged. -->
+<!-- Shell with the 1280x720 canvas stage and overlay goal HUD. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -17,11 +17,16 @@
       <div id="savePanel"></div>
     </header>
     <aside id="palette"></aside>
-    <main id="stage"><canvas id="game" width="1280" height="720"></canvas></main>
+    <main id="stage">
+      <canvas id="game" width="1280" height="720"></canvas>
+      <div id="stageHud">
+        <div id="goal"></div>
+        <div id="goalComplete" aria-live="polite"></div>
+      </div>
+    </main>
     <aside id="sidebar">
       <div id="tools"></div>
       <div id="scenes"></div>
-      <div id="goal"></div>
     </aside>
     <footer id="bottombar"><div id="controls"></div></footer>
   </div>

@@ -1,5 +1,5 @@
 // FLUX FORGE :: rng :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Deterministic pseudo-random generator.
 
 export function mulberry32(seed) {
   let a = seed >>> 0;

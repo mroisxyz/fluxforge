@@ -1,5 +1,5 @@
 // FLUX FORGE :: main :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
+// Fixed-step game loop, goal awards and four distinct shot stages.
 import { CONFIG, MATERIALS, FIELD_INFO } from './config.js';
 import { RNG, hashString } from './rng.js';
 import { ParticleWorld } from './particles.js';
@@ -31,7 +31,7 @@ const game = {
   gravity: CONFIG.gravity, brushSize: CONFIG.brushDefault,
   currentMaterial: 'sand', paused: false, slow: false,
   score: 0, goal: 'vortex', scene: 'auto', stagedShot: null,
-  chainBudget: 12, goalAwarded: {}, holdTimer: 0,
+  chainBudget: 12, goalAwarded: {}, holdTimer: 0, goalCompleteFrames: 0,
   tools: null, renderer: null, ui: null, input: null,
 
   setTool(id) {
@@ -195,6 +195,11 @@ game.renderer = new Renderer(canvas, game);
 game.ui = new UI(game);
 game.input = new Input(game, canvas);
 
+function announceGoal(goal) {
+  game.ui.showGoalComplete(goal.label, goal.reward, game.score);
+  game.goalCompleteFrames = 150;
+}
+
 function checkGoals(dt) {
   if (game.goalAwarded[game.goal]) return;
   if (game.goal === 'launch') {
@@ -205,6 +210,7 @@ function checkGoals(dt) {
         game.goalAwarded.launch = true;
         game.addScore(GOALS[1].reward);
         game.effects.wave(1140, 210, 160, '#43e8ff');
+        announceGoal(GOALS[1]);
       }
     }
   } else if (game.goal === 'bridge') {
@@ -219,6 +225,7 @@ function checkGoals(dt) {
       game.goalAwarded.bridge = true;
       game.addScore(GOALS[0].reward);
       game.effects.wave(640, 430, 220, '#ffd36a');
+      announceGoal(GOALS[0]);
     }
   } else if (game.goal === 'contain') {
     let fireCount = 0;
@@ -229,6 +236,7 @@ function checkGoals(dt) {
     if (fireCount === 0 && game.scene === 'firework') {
       game.goalAwarded.contain = true;
       game.addScore(GOALS[2].reward);
+      announceGoal(GOALS[2]);
     }
   } else if (game.goal === 'vortex') {
     const vortices = fields.fields.filter((field) => field.kind === 'vortex');
@@ -236,6 +244,7 @@ function checkGoals(dt) {
       game.goalAwarded.vortex = true;
       game.addScore(GOALS[3].reward);
       game.effects.wave(640, 380, 200, '#a879ff');
+      announceGoal(GOALS[3]);
     }
   }
 }
@@ -249,6 +258,10 @@ function stepGame(dt) {
   effects.step(dt);
   if (game.chainBudget < 12) game.chainBudget += dt * 1.5;
   checkGoals(dt);
+  if (game.goalCompleteFrames > 0) {
+    game.goalCompleteFrames--;
+    if (game.goalCompleteFrames === 0) game.ui.hideGoalComplete();
+  }
 }
 
 if (shot) {

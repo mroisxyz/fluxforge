@@ -1,9 +1,5 @@
 // FLUX FORGE :: scenes :: authored source.
-// revision 2: annotation verified, executable bytes unchanged.
-// REV-1: Tahap 2 — buildAutoDemo kini 3 field berwarna, joint stabil dari anchor statis, aksi di separuh atas; kode eksekusi tidak diubah.
-// REV-2: Catatan — checkGoals('vortex') di main.js menghitung field kind vortex (>=3); 3 field campuran tidak mengaward goal. shot=cover menambah 2 field via paintFlourish.
-// REV-1 (FPS): Auto-demo sand 950->800, water 460->430 (-180 partikel); 3 field, 7 joint, material tambahan dan life tak terubah.
-// REV-2 (FPS): Catatan — sand/water sudah life=0 (infinite); api/es/explosive tetap transien agar count turun sesuai target FPS.
+// Preset scenes and screenshot compositions.
 import { CONFIG, PALETTE } from './config.js';
 
 export const PRESETS = Object.freeze([
@@ -181,7 +177,7 @@ function buildCrane(game) {
 function buildAutoDemo(game) {
   game.goal = 'vortex';
   // Grounded bed, but the spectacle is lifted into the upper half of the frame.
-  scatter(game, 'sand', 640, 694, 590, 16, 800);
+  scatter(game, 'sand', 640, 694, 590, 16, 778);
   pillar(game, 250, 560, 48, 280);
   const leftPillar = game.physics.bodies[game.physics.bodies.length - 1];
   pillar(game, 1030, 560, 48, 280);
@@ -230,6 +226,8 @@ function buildAutoDemo(game) {
   scatter(game, 'ice', 340, 200, 20, 14, 50);
   scatter(game, 'wood', 470, 300, 40, 14, 60);
   scatter(game, 'fire', 470, 300, 18, 10, 30, { vy: -30 });
+  scatter(game, 'metal', 940, 360, 24, 12, 12);
+  scatter(game, 'oil', 940, 220, 20, 12, 10);
 
   // Acid meets metal on the right; the bottom edge still burns.
   scatter(game, 'metal', 900, 360, 30, 14, 40);
@@ -293,14 +291,57 @@ function suppressRedundantSteps(game, count) {
 
 export function stageShot(shot, game) {
   const mapping = {
-    cover: 'auto', action: 'firework', build: 'bridge', field: 'vortex'
+    cover: 'auto', goal: 'vortex', build: 'bridge', collapse: 'auto',
+    action: 'firework', field: 'vortex'
   };
   const scene = mapping[shot] || 'auto';
   buildScene(scene, game);
-  paintFlourish(game, game.rng, 0);
-  paintFlourish(game, game.rng, 1);
+  if (shot !== 'goal' && shot !== 'collapse') {
+    paintFlourish(game, game.rng, 0);
+    paintFlourish(game, game.rng, 1);
+  }
+  if (shot === 'cover') {
+    const scaffold = game.physics.add({
+      shape: 'plank', x: 1010, y: 430, w: 250, h: 22, material: 'stone',
+      angle: -0.28, color: '#93a1b1', shade: '#4c5b6b', friction: 0.9
+    });
+    if (scaffold) {
+      game.joints.addSpring(game.joints.addAnchor(1180, 250), scaffold, null, { x: 90, y: 0 }, 150,
+        { stiffness: 40, damping: 6, color: PALETTE.cyan, width: 3 });
+    }
+  } else if (shot === 'goal') {
+    game.fields.clear();
+    game.fields.add('vortex', 640, 250, 150, 2050);
+    game.fields.add('vortex', 640, 420, 140, 2100);
+    game.fields.add('vortex', 640, 590, 130, 2150);
+    game.goal = 'vortex';
+    game.goalAwarded.vortex = true;
+    game.score = 240;
+    if (game.ui && game.ui.showGoalComplete) game.ui.showGoalComplete('VORTEX TOWER', 350, 240);
+  } else if (shot === 'build') {
+    const planks = game.physics.bodies.filter((body) => body.kind === 'plank' && body.material === 'wood');
+    if (planks.length) {
+      game.joints.addRope(game.joints.addAnchor(640, 210), planks[Math.floor(planks.length / 2)], null, { x: 0, y: -6 }, 120,
+        { color: '#d8b98a', stiffness: 0.9, width: 3 });
+    }
+    game.spawnBody('plank', 'wood', 690, 240);
+  } else if (shot === 'collapse') {
+    scatter(game, 'sand', 620, 420, 80, 26, 80, { vy: -40 });
+    for (let i = 0; i < 4; i++) {
+      game.physics.add({
+        shape: i % 2 ? 'wheel' : 'plank', x: 540 + i * 46, y: 350 - i * 52,
+        w: i % 2 ? 38 : 88, h: i % 2 ? 38 : 12, r: 19,
+        material: i % 2 ? 'metal' : 'wood', angle: (i - 1.5) * 0.24,
+        vx: 50 - i * 18, vy: -70 - i * 22, friction: 0.7
+      });
+    }
+    game.effects.explode(640, 430, 110, game.rng);
+  }
   const frames = (shot === 'cover' || shot === 'build') ? 6 : 10;
   for (let i = 0; i < frames; i++) stepWorld(game, CONFIG.fixedStep);
+  if (shot === 'collapse') {
+    for (let i = 0; i < 20; i++) stepWorld(game, CONFIG.fixedStep);
+  }
   suppressRedundantSteps(game, 14 - frames);
   game.stagedShot = shot;
   return scene;

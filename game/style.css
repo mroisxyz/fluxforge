@@ -1,7 +1,5 @@
 /* FLUX FORGE :: style :: authored source. */
-/* revision 2: annotation verified, executable bytes unchanged. */
-/* REV-1: Tahap 4 — font panel/HUD/header diperbesar, padding panel dikurangi, palet navy/cyan/orange dipertahankan; kode eksekusi tidak diubah. */
-/* REV-2: Catatan — breakpoint 760px masih menyembunyikan nama material/tool; screenshot 768px adalah skala kanvas, bukan viewport. */
+/* Single-screen grid, compact panels and in-stage goal banner styles. */
 :root {
   --bg-deep: #070b14;
   --bg-panel: #0e1728;
@@ -76,13 +74,11 @@ html, body {
   background: linear-gradient(180deg, var(--bg-panel), #0b1322);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 5px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
+  padding: 4px;
+  overflow: hidden;
 }
 
-#sidebar { display: flex; flex-direction: column; gap: 8px; }
+#sidebar { display: flex; flex-direction: column; gap: 5px; }
 
 #stage {
   position: relative;
@@ -108,13 +104,13 @@ html, body {
 }
 
 .panel-title {
-  font-size: 13px;
-  letter-spacing: 1.4px;
+  font-size: 12px;
+  letter-spacing: 1.2px;
   font-weight: 800;
   color: var(--muted);
-  margin: 2px 2px 6px;
+  margin: 1px 1px 4px;
 }
-.panel-note { font-size: 11px; color: var(--muted); margin: 6px 2px; line-height: 1.4; }
+.panel-note { font-size: 10px; color: var(--muted); margin: 3px 1px; line-height: 1.3; }
 
 .material-button, .tool-button, .scene-button, .goal-button, .chip, .small-button {
   font-family: var(--font);
@@ -136,8 +132,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 4px;
-  margin-bottom: 3px;
+  padding: 3px 4px;
+  margin-bottom: 2px;
   text-align: left;
 }
 .material-button.active { border-color: var(--cyan); box-shadow: inset 0 0 14px rgba(67, 232, 255, 0.14); }
@@ -151,8 +147,8 @@ html, body {
   grid-template-columns: 24px 1fr auto;
   align-items: center;
   gap: 4px;
-  padding: 4px 4px;
-  margin-bottom: 3px;
+  padding: 3px 4px;
+  margin-bottom: 2px;
   text-align: left;
 }
 .tool-button.active { border-color: var(--orange); background: #2a2432; }
@@ -161,15 +157,15 @@ html, body {
 .tool-name { font-size: 14px; letter-spacing: 0.3px; }
 .tool-key { font-size: 11px; color: var(--muted); border: 1px solid #354862; border-radius: 4px; padding: 1px 3px; }
 
-.chip-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0 6px; }
-.chip { flex: 1 1 auto; padding: 4px 2px; font-size: 12px; letter-spacing: 0.4px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 4px; }
+.chip { flex: 1 1 auto; padding: 3px 2px; font-size: 12px; letter-spacing: 0.4px; }
 .chip.active { background: #28354d; box-shadow: inset 0 0 10px rgba(255,255,255,0.1); }
 
 .scene-button {
   width: 100%;
   display: flex; align-items: center; gap: 6px;
-  padding: 5px; margin-bottom: 3px;
-  font-size: 14px; font-weight: 700; letter-spacing: 0.4px;
+  padding: 3px 4px; margin-bottom: 2px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
   text-align: left;
 }
 .scene-glyph { color: var(--orange); font-size: 16px; width: 16px; text-align: center; }
@@ -191,6 +187,65 @@ html, body {
 }
 .goal-button.active { border-color: var(--green); color: var(--green); }
 .goal-reward { color: var(--orange); }
+
+#stageHud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  padding: 4px 8px;
+  background: rgba(7, 11, 20, 0.86);
+  border-bottom: 1px solid #2a3d59;
+  pointer-events: none;
+}
+#stageHud button { pointer-events: auto; }
+#stageHud #goal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+}
+#stageHud .panel-title { margin: 0; font-size: 12px; white-space: nowrap; }
+#stageHud .goal-title { margin: 0; font-size: 14px; white-space: nowrap; }
+#stageHud .goal-detail { margin: 0; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+#stageHud .goal-score { margin-left: auto; font-size: 12px; white-space: nowrap; }
+#stageHud .goal-button {
+  width: auto; margin: 0; padding: 3px 6px; font-size: 11px; white-space: nowrap;
+}
+#stageHud .goal-button.active { border-color: var(--green); color: var(--green); }
+#stageHud .goal-reward { margin-left: 4px; }
+
+#goalComplete {
+  position: absolute;
+  top: 100%; left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+  padding: 10px 22px;
+  border: 1px solid rgba(255, 211, 106, 0.65);
+  border-radius: 12px;
+  background: rgba(8, 14, 26, 0.82);
+  color: #ffd36a;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 14px rgba(255, 155, 66, 0.9), 0 0 28px rgba(114, 240, 168, 0.55);
+  box-shadow: 0 0 26px rgba(255, 155, 66, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+#goalComplete.show { opacity: 1; visibility: visible; }
 
 #bottombar {
   grid-column: 1 / -1;
@@ -219,7 +274,7 @@ html, body {
 
 @media (max-width: 760px) {
   #app { grid-template-columns: 76px minmax(0, 1fr) 88px; grid-template-rows: 52px minmax(0, 1fr) 58px; gap: 4px; padding: 4px; }
-  .material-name, .tool-name, .tool-key, .goal-detail, .panel-note { display: none; }
+  .material-name, .tool-name, .tool-key, .panel-note { display: none; }
   .material-button, .tool-button { justify-content: center; grid-template-columns: 1fr; padding: 6px 2px; }
   .goal-button { font-size: 11px; }
   .scene-button { font-size: 11px; }
@@ -229,4 +284,5 @@ html, body {
   .counter b { font-size: 14px; }
   .slider-wrap { flex: 1 1 auto; }
   #controls { gap: 10px; }
+  #goalComplete { font-size: 18px; padding: 6px 12px; }
 }
